@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Casino Duo — Slot + Lucky Bag</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --gold: #ffd700; --amber: #ffb700; --deep: #250028; --highlight: #ffe27a; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #2a002a, #100011 80%);
+      color: #fff;
+      font-family: 'Orbitron', Arial, Helvetica, sans-serif;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh;
+      height: 100dvh; /* iOS/Safari support */
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    header { margin: 18px 0 10px 0; }
+    .title {
+      font-size: 2.2rem;
+      color: var(--gold);
+      text-shadow: 0 0 16px var(--highlight), 0 0 36px #ffad00;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--gold), var(--amber), #fffbe2, var(--amber), var(--gold));
+      background-clip: text; -webkit-background-clip: text; color: transparent;
+      animation: shine 2.5s linear infinite;
+    }
+    @keyframes shine {
+      0% { background-position: 0 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .wallet {
+      width: min(1000px,92vw);
+      padding: 15px 20px;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #333, #191022 95%);
+      box-shadow: 0 0 24px var(--amber), 0 0 60px #ffe27a77;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .balance { font-size: 1.2rem; letter-spacing: 0.01em; }
+    .btn {
+      background: var(--gold);
+      color: #4a2300;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 2px;
+      box-shadow: 0 0 8px #ffb70080;
+      transition: .2s, background .18s;
+      letter-spacing: 0.01em;
+      font-family: inherit;
+      font-size: 1rem;
+      min-height: 44px;
+    }
+    .btn:hover, .tab-btn.active {
+      background: #ffcb2b;
+      box-shadow: 0 0 10px #ffea64, 0 0 24px #ff9e0080;
+      outline: 2.5px solid var(--gold);
+    }
+    .btn:disabled { background: #9c9c9c; color: #333; box-shadow: none; cursor: not-allowed; }
+    .tabs { display: flex; gap: 14px; margin-bottom: 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .slot-frame, .bag-grid {
+      width: min(900px, 96vw);
+      margin: auto;
+      border-radius: 24px;
+      border: 4px solid var(--gold);
+      background: linear-gradient(135deg, #420042 0%, #220022 100%);
+      box-shadow: 0 0 44px var(--amber), 0 0 66px #ffe27a44;
+      padding: 24px 12px 22px 12px;
+    }
+    .slot-machine { display: flex; gap: 20px; justify-content: center; }
+    .reel {
+      flex: 1;
+      height: 390px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #300030;
+      box-shadow: 0 0 18px #ffb700cc, 0 0 14px #ffbe62;
+      margin: 0 5px;
+    }
+    .symbols { display: flex; flex-direction: column; transition: transform .5s cubic-bezier(.25,.9,.18,1); }
+    .symbol {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      text-shadow: 0 0 12px #ffe27a, 0 0 28px #ffad00;
+      user-select: none;
+      transition: filter 0.18s;
+    }
+    .win-line:after {
+      content: "";
+      display: block;
+      height: 4px;
+      margin: -195px 0 195px;
+      background: linear-gradient(90deg, transparent, #fff, #ffd000, #fff, transparent);
+      box-shadow: 0 0 16px #ffd000, 0 0 36px #ffad0080;
+      opacity: 0;
+      transition: opacity .33s;
+    }
+    .win-line.active:after { opacity: 1; }
+    .slot-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0;
+      gap: 12px;
+    }
+    .bet-side { display: flex; flex-direction: column; gap: 7px; align-items: center; }
+    .bet-presets { display: flex; gap: 7px; flex-wrap: wrap; }
+    .bet-display {
+      font-size: 1.13rem;
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--amber);
+      font-weight: bold;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .spin-btn {
+      background: var(--gold);
+      color: #4a2300;
+      font-size: 1.5rem;
+      padding: 16px 38px;
+      border-radius: 55px;
+      font-weight: 800;
+      margin: 0 6px;
+      box-shadow: 0 0 24px var(--amber), 0 0 36px #fff4, 0 0 28px #fff9;
+      transition: transform .2s;
+      min-height: 44px;
+    }
+    .spin-btn:hover { transform: scale(1.09); }
+    .howto {
+      color: var(--gold);
+      font-style: italic;
+      text-shadow: 0 0 12px #fffbaa, 0 0 16px #ffdd55;
+      opacity: 0;
+      margin: 9px auto 0 auto;
+      text-align: center;
+      font-size: 1.08rem;
+      transition: opacity 1.2s;
+    }
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      padding: 21px;
+      min-height: 260px;
+      margin: 0 auto;
+    }
+    .bag {
+      width: 90px;
+      height: 90px;
+      background: url('bag.png') center/contain no-repeat;
+      border-radius: 15px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 10px #ffa50088;
+      cursor: pointer;
+      position: relative;
+      transition: transform .15s, filter .22s;
+      filter: brightness(0.92);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .bag:hover:not(.opened) { filter: brightness(1); transform: scale(1.08); }
+    .bag.opened { filter: grayscale(0.2) brightness(1.03); cursor: default;}
+    .reward {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      text-align: center;
+      font-size: 1.19rem;
+      color: #fffde0;
+      text-shadow: 0 0 7px #000, 0 0 14px #ffd900;
+      display: none;
+      font-weight: 800;
+    }
+    .bag.opened .reward { display: block; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.77);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      animation: overlayIn .32s;
+    }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .card {
+      width: min(420px, 92vw);
+      background: linear-gradient(135deg,#323232,#0a0a12 80%);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 23px 14px;
+      text-align: center;
+      box-shadow: 0 0 38px var(--amber), 0 0 70px #ffe27a55;
+      color: var(--gold);
+      font-size: 1.13rem;
+      animation: cardPop .35s cubic-bezier(.6,1.5,.19,1);
+    }
+    @keyframes cardPop { from { transform: scale(.77); opacity: 0.5; } to { transform: none; opacity: 1; } }
+    .card h3 { margin: 0 0 10px; color: var(--gold); font-size: 1.3em; }
+    @media (max-width: 900px) {
+      .slot-frame, .bag-grid, .wallet { max-width: 98vw; }
+    }
+    @media (max-width: 600px) {
+      .slot-frame, .bag-grid, .wallet { padding: 9px 2px; }
+      .slot-frame, .bag-grid { width: 99vw; }
+      .bag-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .bag { width: 53px; height: 53px; }
+      .card { width: 98vw; }
+      .spin-btn, .btn { font-size: 0.99rem; padding: 8px 12px; min-height: 44px;}
+      .symbol { font-size: 2.2rem; }
+      .reel { height: 140px; }
+    }
+    @media (max-width: 400px) {
+      .bag-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title" aria-label="Casino Duo Title">✨ Casino Duo — Slot Machine & Lucky Bag ✨</div>
+  </header>
+  <div class="wallet">
+    <div class="balance" aria-live="polite">💰 Balance: ₹<span id="creditsDisplay">1000</span></div>
+    <div>
+      <button class="btn" id="addBtn" aria-label="Add Credits">Add</button>
+      <button class="btn" id="withdrawBtn" aria-label="Withdraw Credits">Withdraw</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="btn tab-btn active" data-tab="slot" aria-label="Open Slot Machine">🎰 Slot Machine</button>
+    <button class="btn tab-btn" data-tab="bag" aria-label="Open Lucky Bag">🎁 Lucky Bag</button>
+  </div>
+  <section class="panel active" id="panel-slot" aria-label="Slot Machine Game">
+    <div class="slot-frame">
+      <div class="slot-machine">
+        <div class="reel"><div class="symbols" id="reel1"></div></div>
+        <div class="reel"><div class="symbols" id="reel2"></div></div>
+        <div class="reel"><div class="symbols" id="reel3"></div></div>
+      </div>
+      <div id="winLine" class="win-line"></div>
+    </div>
+    <div class="slot-controls">
+      <div class="bet-side">
+        <button class="btn" id="decreaseBet" aria-label="Decrease Bet">- Bet</button>
+        <div class="bet-presets">
+          <button class="btn" data-bet="100">100</button>
+          <button class="btn" data-bet="200">200</button>
+          <button class="btn" data-bet="500">500</button>
+        </div>
+      </div>
+      <div>
+        <div class="bet-display">Bet: ₹<span id="slotBetEl">100</span></div>
+        <button class="spin-btn" id="spinBtn" aria-label="Spin Slot Machine">SPIN</button>
+      </div>
+      <div class="bet-side">
+        <button class="btn" id="increaseBet" aria-label="Increase Bet">+ Bet</button>
+        <div class="bet-presets">
+          <button class="btn" data-bet="1000">1000</button>
+          <button class="btn" data-bet="2000">2000</button>
+          <button class="btn" data-bet="5000">5000</button>
+        </div>
+      </div>
+    </div>
+    <div class="howto" id="howto">Set your bet → Press SPIN → Watch reels → Win or Try Again!</div>
+  </section>
+  <section class="panel" id="panel-bag" aria-label="Lucky Bag Game">
+    <div style="text-align:center; margin-bottom:12px;">
+      <div class="bet-display">Bet: ₹<span id="lbBetEl">0</span></div>
+      <div class="bet-presets">
+        <button class="btn lb-bet" data-bet="100">100</button>
+        <button class="btn lb-bet" data-bet="200">200</button>
+        <button class="btn lb-bet" data-bet="500">500</button>
+        <button class="btn lb-bet" data-bet="1000">1000</button>
+        <button class="btn lb-bet" data-bet="2000">2000</button>
+        <button class="btn lb-bet" data-bet="5000">5000</button>
+      </div>
+    </div>
+    <div class="bag-grid" id="bagGrid"></div>
+  </section>
+  <div id="popup" class="overlay" aria-modal="true">
+    <div class="card">
+      <h3 id="popupTitle">Result</h3>
+      <div id="popupBody"></div><br/>
+      <button class="btn" id="popupClose">OK</button>
+    </div>
+  </div>
+  <div id="walletModal" class="overlay" aria-modal="true">
+    <div class="card">
+      <h3 id="walletActionTitle"></h3>
+      <input type="number" id="walletActionAmount" min="1" style="font-size:1.09rem; padding:8px;width:70%;" />
+      <div id="walletError" style="color:#ff5555; min-height:1.2em; font-size:0.99em; margin:5px;"></div>
+      <button class="btn" id="walletActionConfirm">Confirm</button>
+      <button class="btn" id="walletActionCancel">Cancel</button>
+    </div>
+  </div>
+  <audio id="spinSound" src="https://actions.google.com/sounds/v1/impacts/wood_plank_flicks.ogg"></audio>
+  <audio id="jackpotSound" src="https://actions.google.com/sounds/v1/alarms/bugle_tune.ogg"></audio>
+  <audio id="smallWinSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="loseSound" src="https://actions.google.com/sounds/v1/cartoon/wood_pecking.ogg"></audio>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      let credits = 1000, minBet = 100, slotBet = 100;
+      let lbBet = 0, lbSelected = 0, lbRewards = [];
+      const creditsDisplay = document.getElementById('creditsDisplay');
+      const slotBetEl = document.getElementById('slotBetEl');
+      const lbBetEl = document.getElementById('lbBetEl');
+      const bagGrid = document.getElementById('bagGrid');
+      const spinBtn = document.getElementById('spinBtn');
+      const increaseBet = document.getElementById('increaseBet');
+      const decreaseBet = document.getElementById('decreaseBet');
+      const walletModal = document.getElementById('walletModal');
+      const walletActionTitle = document.getElementById('walletActionTitle');
+      const walletActionAmount = document.getElementById('walletActionAmount');
+      const walletActionConfirm = document.getElementById('walletActionConfirm');
+      const walletActionCancel = document.getElementById('walletActionCancel');
+      const walletError = document.getElementById('walletError');
+      let walletActionType = '';
+
+      function refreshWallet() {
+        creditsDisplay.textContent = credits;
+        spinBtn.disabled = credits < slotBet;
+        document.querySelectorAll('.lb-bet').forEach(b => {
+          b.disabled = credits < parseInt(b.dataset.bet);
+        });
+        if (document.getElementById('panel-slot').classList.contains('active')) {
+          spinBtn.disabled = credits < slotBet;
+        }
+      }
+
+      document.getElementById('addBtn').onclick = () => {
+        walletActionType = 'add';
+        walletActionTitle.textContent = 'Add Credits';
+        walletActionAmount.value = '';
+        walletError.textContent = '';
+        walletModal.style.display = 'flex';
+        walletActionAmount.focus();
+      };
+      document.getElementById('withdrawBtn').onclick = () => {
+        walletActionType = 'withdraw';
+        walletActionTitle.textContent = 'Withdraw Credits (min ₹100)';
+        walletActionAmount.value = '';
+        walletError.textContent = '';
+        walletModal.style.display = 'flex';
+        walletActionAmount.focus();
+      };
+      walletActionCancel.onclick = () => walletModal.style.display = 'none';
+      walletActionConfirm.onclick = () => {
+        let amount = parseInt(walletActionAmount.value, 10);
+        if (walletActionType === 'add' && amount > 0) {
+          credits += amount;
+          refreshWallet();
+          walletModal.style.display = 'none';
+        } else if (walletActionType === 'withdraw') {
+          if (isNaN(amount) || amount < 100) {
+            walletError.textContent = 'Min withdrawal ₹100';
+          } else if (amount > credits) {
+            walletError.textContent = 'Insufficient balance';
+          } else {
+            credits -= amount;
+            refreshWallet();
+            walletModal.style.display = 'none';
+          }
+        } else {
+          walletError.textContent = 'Enter a valid amount';
+        }
+      };
+      walletActionAmount.onkeydown = e => { if (e.key === 'Enter') walletActionConfirm.onclick(); };
+      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + b.dataset.tab).classList.add('active');
+        if (b.dataset.tab === 'bag') initLuckyBag();
+      });
+
+      // Slot machine variables and setup
+      const reelElems = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+      const symbols = ["💰", "💵", "💎", "👑", "🪙", "🎰"];
+      const CELL = 130;
+      const winLine = document.getElementById('winLine');
+
+      function fillReel(r) {
+        r.innerHTML = '';
+        [...symbols, ...symbols].forEach(s => {
+          let d = document.createElement('div');
+          d.className = 'symbol';
+          d.textContent = s;
+          r.appendChild(d);
+        });
+        let start = Math.floor(Math.random() * r.children.length);
+        r.style.transform = `translateY(-${start * CELL}px)`;
+      }
+      reelElems.forEach(fillReel);
+
+      function decide() {
+        let roll = Math.random();
+        if (roll < 0.10) {
+          let s = symbols[Math.floor(Math.random() * symbols.length)];
+          return { t: 'jackpot', p: [s, s, s], m: 10 };
+        } else if (roll < 0.35) {
+          let s = symbols[Math.floor(Math.random() * symbols.length)], t = symbols.find(x => x != s);
+          return { t: 'small', p: [s, s, t], m: 2 };
+        } else {
+          let a = symbols[Math.floor(Math.random() * symbols.length)],
+              b = symbols.find(x => x != a),
+              c = symbols.find(x => x != a && x != b);
+          return { t: 'lose', p: [a, b, c], m: 0 };
+        }
+      }
+
+      function targetPos(r, sym) {
+        let idx = [];
+        for (let i = 0; i < r.children.length; i++)
+          if (r.children[i].textContent === sym) idx.push(i);
+        return idx[Math.floor(Math.random() * idx.length)];
+      }
+
+      let spinning = false;
+      spinBtn.onclick = () => {
+        if (spinning || credits < slotBet) return;
+        spinning = true;
+        credits -= slotBet;
+        refreshWallet();
+        reelElems.forEach(fillReel);
+        let outcome = decide(),
+          final = [
+            targetPos(reelElems[0], outcome.p[0]),
+            targetPos(reelElems[1], outcome.p[1]),
+            targetPos(reelElems[2], outcome.p[2])
+          ];
+        document.getElementById('spinSound').play();
+        reelElems.forEach((reel, idx) => {
+          let pos = 0, total = reel.children.length;
+          let speed = 40;
+          let spins = Math.floor(16 + Math.random() * 8);
+          function spinStep(currentSpin) {
+            if (currentSpin < spins) {
+              pos = (pos + 1) % total;
+              reel.style.transition = 'none';
+              reel.style.transform = `translateY(-${pos * CELL}px)`;
+              setTimeout(() => spinStep(currentSpin + 1), speed);
+              speed += 5;
+            } else {
+              reel.style.transition = 'transform .55s cubic-bezier(.25,.9,.18,1)';
+              reel.style.transform = `translateY(-${final[idx] * CELL}px)`;
+              setTimeout(() => {
+                reel.style.transition = 'transform .22s ease-out';
+                reel.style.transform = `translateY(-${final[idx] * CELL + 12}px)`;
+                setTimeout(() => {
+                  reel.style.transform = `translateY(-${final[idx] * CELL}px)`;
+                  reel.style.transition = '';
+                  if (idx === 2) showResult(outcome);
+                }, 200);
+              }, 450);
+            }
+          }
+          setTimeout(() => spinStep(0), idx * 350);
+        });
+      };
+
+      function showResult(o) {
+        winLine.classList.add('active');
+        let payout = slotBet * o.m, title, body, snd;
+        if (o.t === 'jackpot') {
+          title = '🎉 JACKPOT!'; body = `You won ₹${payout}!`; snd = 'jackpotSound';
+        } else if (o.t === 'small') {
+          title = 'Nice!'; body = `You won ₹${payout} — missed jackpot!`; snd = 'smallWinSound';
+        } else {
+          title = '❌ Try Again'; body = 'Missed jackpot.'; snd = 'loseSound';
+        }
+        setTimeout(() => {
+          winLine.classList.remove('active');
+          if (payout > 0) credits += payout;
+          refreshWallet();
+          document.getElementById(snd).play();
+          openPopup(title, body);
+          spinning = false;
+        }, 1250);
+      }
+
+      increaseBet.onclick = () => { if (slotBet < 5000) { slotBet += 100; slotBetEl.textContent = slotBet; refreshWallet(); } };
+      decreaseBet.onclick = () => { if (slotBet > minBet) { slotBet -= 100; slotBetEl.textContent = slotBet; refreshWallet(); } };
+      document.querySelectorAll('#panel-slot .bet-presets .btn').forEach(b => b.onclick = () => {
+        slotBet = parseInt(b.dataset.bet); slotBetEl.textContent = slotBet; refreshWallet();
+      });
+
+      // Lucky Bag
+      function lbRandomReward(b) {
+        let c = Math.random(), base = b / 3;
+        if (c < 0.06) return Math.floor(base * (1.8 + Math.random() * 1.3));
+        else if (c < 0.84) return Math.floor(base * (0.65 + Math.random() * 0.35));
+        else return Math.floor(base * (0.17 + Math.random() * 0.22));
+      }
+      function initLuckyBag() {
+        bagGrid.innerHTML = '';
+        lbSelected = 0; lbRewards = [];
+        for (let i = 0; i < 24; i++) {
+          let e = document.createElement('div');
+          e.className = 'bag';
+          e.innerHTML = '<div class="reward"></div>';
+          e.onclick = () => {
+            if (lbSelected >= 3 || e.classList.contains('opened') || lbBet === 0) return;
+            if (lbSelected === 0) { credits -= lbBet; refreshWallet(); }
+            let r = lbRandomReward(lbBet);
+            lbRewards.push(r); lbSelected++;
+            let rw = e.querySelector('.reward');
+            rw.textContent = `₹${r}`; e.classList.add('opened');
+            if (lbSelected === 3) {
+              let total = lbRewards.reduce((a, b) => a + b, 0), title, body;
+              if (total >= lbBet * 3) { title = '🎉 Big Win!'; body = `₹${total} on ₹${lbBet} bet.`; }
+              else if (total > lbBet) { title = 'Nice!'; body = `₹${total} — missed jackpot.`; }
+              else { title = 'Try Again'; body = `₹${total} — missed jackpot.`; }
+              credits += total; refreshWallet(); openPopup(title, body);
+            }
+          };
+          bagGrid.appendChild(e);
+        }
+      }
+      document.querySelectorAll('.lb-bet').forEach(b => b.onclick = () => {
+        let amount = parseInt(b.dataset.bet);
+        if (credits >= amount) {
+          lbBet = amount; lbBetEl.textContent = lbBet;
+        }
+      });
+
+      // Popup
+      const popup = document.getElementById('popup');
+      const popupTitle = document.getElementById('popupTitle');
+      const popupBody = document.getElementById('popupBody');
+      const popupClose = document.getElementById('popupClose');
+      function openPopup(t, h) {
+        popupTitle.innerHTML = t;
+        popupBody.innerHTML = h;
+        popup.style.display = 'flex';
+        popupClose.focus();
+      }
+      popupClose.onclick = () => {
+        popup.style.display = 'none';
+        if (document.getElementById('panel-bag').classList.contains('active')) {
+          initLuckyBag();
+        }
+      };
+      popup.onclick = e => { if (e.target === popup) popupClose.onclick(); };
+      walletModal.onclick = e => { if (e.target === walletModal) walletActionCancel.onclick(); };
+      document.onkeydown = e => { if (e.key === "Escape") {
+        popup.style.display = 'none';
+        walletModal.style.display = 'none';
+      }};
+      // Initialize
+      initLuckyBag();
+      refreshWallet();
+      setTimeout(() => { document.getElementById('howto').style.opacity = 1; }, 500);
+    });
+  </script>
+</body>
+</html>
